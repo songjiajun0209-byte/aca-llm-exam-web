@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACA 大模型工程师模拟考试</title>
+  <meta name="description" content="一套可交互的 ACA 大模型工程师原创模拟考试，支持自动评分、合格判断和错题复盘。">
+  <meta property="og:title" content="ACA 大模型工程师模拟考试">
+  <meta property="og:description" content="50 题原创模拟卷，提交后自动评分并生成错题复盘。">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-soft: #f2f5f8;
+      --text: #172033;
+      --muted: #657083;
+      --line: #dce2ea;
+      --accent: #1663ff;
+      --accent-soft: #e9f0ff;
+      --ok: #167a44;
+      --ok-soft: #e8f6ee;
+      --bad: #bf2c24;
+      --bad-soft: #fdebea;
+      --warn: #a96500;
+      --warn-soft: #fff4dc;
+      --shadow: 0 14px 40px rgba(23, 32, 51, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      max-width: 880px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .share-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    aside {
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+
+    .side-card,
+    .result-card,
+    .question-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .side-card {
+      padding: 18px;
+    }
+
+    .side-card h2,
+    .result-card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .progress {
+      height: 10px;
+      overflow: hidden;
+      background: var(--panel-soft);
+      border-radius: 999px;
+      margin: 12px 0 8px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: inherit;
+      transition: width 180ms ease;
+    }
+
+    .side-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      background: var(--panel-soft);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 70px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      min-height: 42px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 650;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0e55dc;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      border-color: #b9c4d2;
+      background: #fafbfc;
+    }
+
+    .small-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .privacy-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .question-card {
+      padding: 18px;
+      scroll-margin-top: 18px;
+    }
+
+    .question-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 58px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      background: var(--accent-soft);
+      color: #174cb6;
+    }
+
+    .tag.multi {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .tag.correct {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .tag.wrong {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .option:hover {
+      border-color: #aeb9c9;
+      box-shadow: 0 6px 16px rgba(23, 32, 51, 0.06);
+    }
+
+    .option input {
+      margin: 3px 0 0;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .option-text {
+      min-width: 0;
+    }
+
+    .option-letter {
+      font-weight: 750;
+      margin-right: 6px;
+    }
+
+    .submitted .option {
+      cursor: default;
+    }
+
+    .option.is-correct-answer {
+      border-color: rgba(22, 122, 68, 0.55);
+      background: var(--ok-soft);
+    }
+
+    .option.is-wrong-selected {
+      border-color: rgba(191, 44, 36, 0.55);
+      background: var(--bad-soft);
+    }
+
+    .explain {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+
+    .submitted .explain {
+      display: block;
+    }
+
+    .result-card {
+      display: none;
+      margin-bottom: 18px;
+      padding: 20px;
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .score-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .score {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .pass-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 750;
+    }
+
+    .pass-badge.pass {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .pass-badge.fail {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .breakdown {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .wrong-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .wrong-list a {
+      color: var(--bad);
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .wrong-list a:hover {
+      text-decoration: underline;
+    }
+
+    .question-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .nav-dot {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .nav-dot.answered {
+      border-color: #9cb5ef;
+      background: var(--accent-soft);
+      color: #174cb6;
+      font-weight: 700;
+    }
+
+    .nav-dot.correct {
+      border-color: rgba(22, 122, 68, 0.45);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .nav-dot.wrong {
+      border-color: rgba(191, 44, 36, 0.45);
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+
+      aside {
+        position: static;
+        order: -1;
+      }
+
+      header {
+        order: -2;
+      }
+
+      .question-nav {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 23px;
+      }
+
+      .question-head,
+      .score-line,
+      .header-top {
+        grid-template-columns: 1fr;
+      }
+
+      .header-top {
+        display: grid;
+      }
+
+      .share-actions {
+        width: 100%;
+      }
+
+      .share-actions .btn {
+        width: 100%;
+      }
+
+      .question-title {
+        font-size: 16px;
+      }
+
+      .score {
+        font-size: 40px;
+      }
+
+      .question-nav {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>ACA 大模型工程师模拟考试</h1>
+          <p class="lede">原创模拟卷，50 题，每题 2 分，80 分及以上视为合格。提交后会自动计算分数，标出每题对错，并给出正确答案和解析。</p>
+        </div>
+        <div class="share-actions">
+          <button id="copyLinkBtn" class="btn btn-secondary" type="button">复制链接</button>
+        </div>
+      </div>
+      <div class="meta" aria-label="考试规则">
+        <span class="pill">35 道单选</span>
+        <span class="pill">15 道多选</span>
+        <span class="pill">满分 100</span>
+        <span class="pill">合格线 80</span>
+        <span class="pill">建议 60 分钟</span>
+      </div>
+      <p class="privacy-note">答题、计分和复盘都在浏览器本地完成，不会上传作答数据。本页面为原创模拟题，不是真题或付费题库复刻。</p>
+    </header>
+
+    <main>
+      <section id="result" class="result-card" aria-live="polite"></section>
+      <section id="questions" class="question-list" aria-label="模拟考试题目"></section>
+    </main>
+
+    <aside>
+      <section class="side-card" aria-label="答题状态">
+        <h2>答题状态</h2>
+        <div class="progress" aria-hidden="true">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <p id="progressText" class="small-note">已作答 0 / 50</p>
+        <div class="side-stats">
+          <div class="stat">
+            <strong id="answeredCount">0</strong>
+            <span>已作答</span>
+          </div>
+          <div class="stat">
+            <strong id="remainingCount">50</strong>
+            <span>未作答</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="submitBtn" class="btn btn-primary" type="button">提交并评分</button>
+          <button id="resetBtn" class="btn btn-secondary" type="button">重新作答</button>
+        </div>
+        <p class="small-note">多选题必须完全一致才得分。提交后仍可重新作答。</p>
+        <div id="questionNav" class="question-nav" aria-label="题目快速导航"></div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        type: "single",
+        topic: "LLM 概念",
+        title: "关于大模型的定义，下列说法最准确的是？",
+        options: {
+          A: "只要能聊天的程序都属于大模型",
+          B: "具有大规模参数、在海量数据上预训练、可适配多类任务的深度学习模型",
+          C: "只能处理图像和视频的模型",
+          D: "只在企业私有数据上训练的小模型"
+        },
+        answer: ["B"],
+        explanation: "大模型的关键是大规模参数、海量数据预训练和多任务适配，不等于所有聊天程序。"
+      },
+      {
+        id: 2,
+        type: "single",
+        topic: "LLM 概念",
+        title: "大模型训练通常可概括为三个阶段，正确顺序是？",
+        options: {
+          A: "偏好对齐、监督微调、预训练",
+          B: "监督微调、预训练、偏好对齐",
+          C: "预训练、监督微调、偏好对齐",
+          D: "预训练、偏好对齐、监督微调"
+        },
+        answer: ["C"],
+        explanation: "常见链路是先预训练获得通用能力，再 SFT 学会按指令回答，最后偏好对齐提升安全和人类偏好一致性。"
+      },
+      {
+        id: 3,
+        type: "single",
+        topic: "LLM 概念",
+        title: "预训练阶段的主要作用是？",
+        options: {
+          A: "让模型直接接入企业 API",
+          B: "让模型从大规模数据中学习语言规律和通用知识",
+          C: "让模型只记住用户个人偏好",
+          D: "让模型自动完成备案"
+        },
+        answer: ["B"],
+        explanation: "预训练让模型学习基础语言规律和通用知识，但并不等同于业务集成或备案。"
+      },
+      {
+        id: 4,
+        type: "single",
+        topic: "LLM 概念",
+        title: "Token 在大语言模型中的作用是？",
+        options: {
+          A: "用于把输入文本转化为模型可处理的基本单元",
+          B: "用于给模型购买考试资格",
+          C: "用于替代向量数据库",
+          D: "用于加密 API Key"
+        },
+        answer: ["A"],
+        explanation: "模型处理文本时通常先切分为 token，再映射为数值表示。"
+      },
+      {
+        id: 5,
+        type: "single",
+        topic: "LLM 概念",
+        title: "自回归生成的含义最接近？",
+        options: {
+          A: "一次性生成所有答案，不依赖上下文",
+          B: "根据已有上下文逐步预测下一个 token",
+          C: "只检索知识库，不生成文本",
+          D: "只对图片进行分类"
+        },
+        answer: ["B"],
+        explanation: "自回归生成会基于已有上下文一步步预测下一个 token。"
+      },
+      {
+        id: 6,
+        type: "single",
+        topic: "多模态",
+        title: "大语言模型和多模态大模型的主要区别是？",
+        options: {
+          A: "多模态大模型只能处理文字",
+          B: "大语言模型不能生成任何内容",
+          C: "多模态大模型可处理文本、图像、音频、视频等多种数据类型",
+          D: "大语言模型一定比多模态大模型参数更多"
+        },
+        answer: ["C"],
+        explanation: "多模态的核心是能处理两种及以上数据类型。"
+      },
+      {
+        id: 7,
+        type: "single",
+        topic: "应用场景",
+        title: "下列哪项最适合用“大模型应用场景”中的文本摘要能力解决？",
+        options: {
+          A: "从长篇会议纪要中提炼决策事项",
+          B: "将源文件上传到对象存储",
+          C: "配置服务器防火墙规则",
+          D: "训练一个新的嵌入模型"
+        },
+        answer: ["A"],
+        explanation: "长文档提炼关键信息属于文本摘要和信息提取场景。"
+      },
+      {
+        id: 8,
+        type: "single",
+        topic: "应用场景",
+        title: "企业希望把用户口语化投诉转换成标准工单字段，这更接近哪类场景？",
+        options: {
+          A: "文本内容润色与转换",
+          B: "模型权重压缩",
+          C: "网络负载均衡",
+          D: "多智能体辩论"
+        },
+        answer: ["A"],
+        explanation: "将口语化文本改写为标准结构，是文本转换和格式化应用。"
+      },
+      {
+        id: 9,
+        type: "single",
+        topic: "LLM 概念",
+        title: "“模型参数越大，任何业务场景都应优先选择最大模型”这一说法是否正确？",
+        options: {
+          A: "正确，最大模型一定成本最低",
+          B: "正确，最大模型一定最快",
+          C: "不正确，需要结合效果、速度、成本和场景复杂度选择",
+          D: "不正确，因为大模型不能用于业务"
+        },
+        answer: ["C"],
+        explanation: "选型要平衡效果、速度、成本和复杂度，最大模型不一定最优。"
+      },
+      {
+        id: 10,
+        type: "single",
+        topic: "提示词工程",
+        title: "零样本提示的特点是？",
+        options: {
+          A: "给模型多个示例后再提问",
+          B: "不提供示例，直接让模型完成任务",
+          C: "必须调用外部工具",
+          D: "必须先构建知识库"
+        },
+        answer: ["B"],
+        explanation: "零样本提示不提供示例，依赖模型自身理解能力。"
+      },
+      {
+        id: 11,
+        type: "single",
+        topic: "提示词工程",
+        title: "少样本提示的核心价值是？",
+        options: {
+          A: "帮助模型理解任务要求和期望输出格式",
+          B: "让模型跳过上下文窗口限制",
+          C: "删除模型已有知识",
+          D: "强制模型进行全参微调"
+        },
+        answer: ["A"],
+        explanation: "少样本通过示例帮助模型理解判断标准、格式和任务边界。"
+      },
+      {
+        id: 12,
+        type: "single",
+        topic: "提示词工程",
+        title: "为模型设定“你是一名资深法律顾问”，主要属于哪种提示词技巧？",
+        options: {
+          A: "文本切片",
+          B: "角色设定",
+          C: "向量召回",
+          D: "模型备案"
+        },
+        answer: ["B"],
+        explanation: "指定专家身份、语气或立场属于角色提示。"
+      },
+      {
+        id: 13,
+        type: "single",
+        topic: "提示词工程",
+        title: "要求模型“用 Markdown 表格输出，包含字段：问题、原因、建议”，主要是在做什么？",
+        options: {
+          A: "限定输出格式",
+          B: "执行模型蒸馏",
+          C: "训练门控网络",
+          D: "进行数据脱敏"
+        },
+        answer: ["A"],
+        explanation: "指定表格和字段是在约束输出格式。"
+      },
+      {
+        id: 14,
+        type: "single",
+        topic: "提示词工程",
+        title: "对复杂任务进行拆解的主要目的是？",
+        options: {
+          A: "增加回答随机性",
+          B: "降低任务理解难度，让步骤更可控、更容易检查",
+          C: "避免模型生成任何中间结果",
+          D: "让模型无法使用上下文"
+        },
+        answer: ["B"],
+        explanation: "任务拆解能减少一次性误解，让执行路径更清楚。"
+      },
+      {
+        id: 15,
+        type: "single",
+        topic: "提示词工程",
+        title: "下列哪项通常不属于提示词框架的要素？",
+        options: {
+          A: "指令",
+          B: "背景信息",
+          C: "输出要求",
+          D: "GPU 显存型号"
+        },
+        answer: ["D"],
+        explanation: "提示词框架通常关注指令、背景、示例、输入和输出约束。"
+      },
+      {
+        id: 16,
+        type: "single",
+        topic: "提示词工程",
+        title: "对专门优化过的推理模型提问时，下列做法更合适的是？",
+        options: {
+          A: "任务表达清晰，限制条件明确",
+          B: "永远要求模型输出越长越好",
+          C: "只给无关示例，不给任务目标",
+          D: "不说明任何输入数据"
+        },
+        answer: ["A"],
+        explanation: "推理模型也需要清晰任务、输入和限制，过度冗长或无关信息会干扰结果。"
+      },
+      {
+        id: 17,
+        type: "single",
+        topic: "提示词工程",
+        title: "在提示词中使用分隔符的主要作用是？",
+        options: {
+          A: "帮助区分指令、上下文、样例和待处理数据",
+          B: "增加模型参数量",
+          C: "自动完成知识库向量化",
+          D: "关闭安全策略"
+        },
+        answer: ["A"],
+        explanation: "分隔符可以降低信息块混淆，帮助模型理解结构。"
+      },
+      {
+        id: 18,
+        type: "single",
+        topic: "提示词工程",
+        title: "“请把下面评论按正面/负面分类。示例：……现在处理这 10 条评论。”这属于？",
+        options: {
+          A: "少样本提示",
+          B: "模型剪枝",
+          C: "数据库索引",
+          D: "AIGC 备案"
+        },
+        answer: ["A"],
+        explanation: "先给示例再要求处理新样本，是少样本提示。"
+      },
+      {
+        id: 19,
+        type: "single",
+        topic: "提示词工程",
+        title: "关于提示词工程的边界，下列说法正确的是？",
+        options: {
+          A: "提示词优化可以保证模型永远不出错",
+          B: "提示词可以提升输出质量，但不能替代事实校验、RAG、安全治理等机制",
+          C: "提示词只能用于图像生成",
+          D: "提示词与业务目标无关"
+        },
+        answer: ["B"],
+        explanation: "提示词能改善输出，但事实性、私有知识、安全合规仍需要其他机制。"
+      },
+      {
+        id: 20,
+        type: "single",
+        topic: "API 与工具",
+        title: "使用大模型 API 的主要价值是？",
+        options: {
+          A: "让模型能力可被程序批量、自动化、系统化调用",
+          B: "让模型不再需要输入",
+          C: "让模型永久免费",
+          D: "让所有数据自动公开"
+        },
+        answer: ["A"],
+        explanation: "API 的价值在于把模型能力工程化接入业务流程。"
+      },
+      {
+        id: 21,
+        type: "single",
+        topic: "API 与工具",
+        title: "批量生成与流式生成的区别，最合理的是？",
+        options: {
+          A: "批量生成适合集中处理多条任务，流式生成适合边生成边返回、提升交互体验",
+          B: "批量生成只能处理图片，流式生成只能处理音频",
+          C: "两者没有任何区别",
+          D: "流式生成一定比批量生成更便宜"
+        },
+        answer: ["A"],
+        explanation: "批量更适合离线或集中任务，流式更适合交互体验。"
+      },
+      {
+        id: 22,
+        type: "single",
+        topic: "API 与工具",
+        title: "temperature 参数通常影响什么？",
+        options: {
+          A: "输出随机性和多样性",
+          B: "向量维度",
+          C: "服务器物理温度",
+          D: "文档上传大小"
+        },
+        answer: ["A"],
+        explanation: "temperature 越高，输出通常越随机、越发散。"
+      },
+      {
+        id: 23,
+        type: "single",
+        topic: "API 与工具",
+        title: "API Key 最主要的作用是？",
+        options: {
+          A: "调用鉴权和关联资源权限",
+          B: "存储知识库切片",
+          C: "替代提示词",
+          D: "自动生成考试证书"
+        },
+        answer: ["A"],
+        explanation: "API Key 用于服务调用身份识别、鉴权和计费关联。"
+      },
+      {
+        id: 24,
+        type: "single",
+        topic: "API 与工具",
+        title: "大模型计算复杂乘法时容易出错，最合适的增强方式是？",
+        options: {
+          A: "接入计算器或代码解释器工具",
+          B: "降低所有输入长度",
+          C: "删除用户问题",
+          D: "改成多模态模型即可"
+        },
+        answer: ["A"],
+        explanation: "精确计算应交给真实执行的工具，而不是依赖语言模型猜答案。"
+      },
+      {
+        id: 25,
+        type: "single",
+        topic: "API 与工具",
+        title: "Function Calling 的核心思想是？",
+        options: {
+          A: "让模型在需要时选择并调用开发者定义的外部函数或工具",
+          B: "让模型只能输出诗歌",
+          C: "让知识库停止检索",
+          D: "让所有回答都不经过模型"
+        },
+        answer: ["A"],
+        explanation: "Function Calling 让模型把外部能力纳入工作流。"
+      },
+      {
+        id: 26,
+        type: "single",
+        topic: "RAG",
+        title: "RAG 的基本流程是？",
+        options: {
+          A: "建立索引、检索、生成",
+          B: "购买证书、上传照片、下载成绩",
+          C: "加密、压缩、删除",
+          D: "训练、蒸馏、剪枝"
+        },
+        answer: ["A"],
+        explanation: "RAG 先建立知识索引，查询时检索相关资料，再基于资料生成答案。"
+      },
+      {
+        id: 27,
+        type: "single",
+        topic: "RAG",
+        title: "RAG 中“文本切片”的主要目的是什么？",
+        options: {
+          A: "将长文档切成更适合检索和放入上下文的小片段",
+          B: "删除所有重要内容",
+          C: "替代所有提示词",
+          D: "让模型不能引用资料"
+        },
+        answer: ["A"],
+        explanation: "文本切片让长文档变成可检索、可排序、可装入提示词的片段。"
+      },
+      {
+        id: 28,
+        type: "single",
+        topic: "RAG",
+        title: "Embedding 模型在 RAG 中的作用是？",
+        options: {
+          A: "将文本转为向量，以便计算语义相似度",
+          B: "生成考试准考证",
+          C: "执行 DDoS 防护",
+          D: "替代用户权限系统"
+        },
+        answer: ["A"],
+        explanation: "Embedding 把文本映射到向量空间，用于相似度检索。"
+      },
+      {
+        id: 29,
+        type: "single",
+        topic: "RAG",
+        title: "在知识库检索中，topK 通常表示？",
+        options: {
+          A: "返回给后续模型节点的相关知识片段数量",
+          B: "模型训练轮数",
+          C: "API Key 数量",
+          D: "用户账号等级"
+        },
+        answer: ["A"],
+        explanation: "topK 控制返回多少个检索片段，通常会影响召回、准确性和 token 成本。"
+      },
+      {
+        id: 30,
+        type: "single",
+        topic: "RAG",
+        title: "RAG 应用回答不准确时，首先应采取的思路是？",
+        options: {
+          A: "直接放弃 RAG，删除知识库",
+          B: "分层归因，检查问题理解、检索内容、排序、知识库和生成结果",
+          C: "只把 temperature 调到最高",
+          D: "只增加回答字数"
+        },
+        answer: ["B"],
+        explanation: "RAG 错误可能来自多个环节，应先定位问题，而不是盲目调整。"
+      },
+      {
+        id: 31,
+        type: "single",
+        topic: "Agent",
+        title: "Agent 与普通大模型问答应用最大的区别是？",
+        options: {
+          A: "Agent 只能回答固定选项",
+          B: "Agent 通常具备规划、记忆、工具调用和外部行动能力",
+          C: "Agent 不能使用大模型",
+          D: "Agent 只能处理静态图片"
+        },
+        answer: ["B"],
+        explanation: "Agent 更像能规划并执行任务的应用程序，而不是只生成回答。"
+      },
+      {
+        id: 32,
+        type: "single",
+        topic: "Agent",
+        title: "Agent 的长期记忆通常存放在哪里？",
+        options: {
+          A: "外部数据库、文档库、向量库或业务系统",
+          B: "用户浏览器标题栏",
+          C: "模型输出的最后一个标点里",
+          D: "API Key 字符串中"
+        },
+        answer: ["A"],
+        explanation: "长期记忆通常是外部持久化信息，如数据库、文档库和向量库。"
+      },
+      {
+        id: 33,
+        type: "single",
+        topic: "Agent",
+        title: "ReAct 方法强调的是？",
+        options: {
+          A: "思考、行动、观察的循环",
+          B: "只做全参微调",
+          C: "只上传图片",
+          D: "只返回 JSON，不做推理"
+        },
+        answer: ["A"],
+        explanation: "ReAct 把 reasoning 和 acting 结合，通过观察反馈持续推进任务。"
+      },
+      {
+        id: 34,
+        type: "single",
+        topic: "微调",
+        title: "微调最适合解决的问题是？",
+        options: {
+          A: "模型需要稳定适配特定领域风格、格式或任务",
+          B: "知识每小时变化且必须引用最新资料",
+          C: "只需要查一份 PDF 的原文内容",
+          D: "只需要调用计算器"
+        },
+        answer: ["A"],
+        explanation: "微调适合稳定能力、风格、格式或领域任务适配；频繁更新知识通常优先 RAG。"
+      },
+      {
+        id: 35,
+        type: "single",
+        topic: "安全合规",
+        title: "AIGC 应用上线前，关于安全合规最正确的说法是？",
+        options: {
+          A: "只要模型效果好，就无需考虑隐私、内容和知识产权",
+          B: "需要识别个人信息、内容安全、模型安全、知识产权等风险并进行治理",
+          C: "只要提示词写得长，就不会有风险",
+          D: "只要是内部系统，就无需访问控制"
+        },
+        answer: ["B"],
+        explanation: "上线前要覆盖隐私、内容、模型安全、知识产权和访问控制等治理。"
+      },
+      {
+        id: 36,
+        type: "multiple",
+        topic: "RAG",
+        title: "下列哪些属于 RAG 效果优化方向？",
+        options: {
+          A: "优化文档解析质量",
+          B: "调整文本切片策略",
+          C: "使用混合检索或重排序",
+          D: "在无评测的情况下盲目更换所有模型"
+        },
+        answer: ["A", "B", "C"],
+        explanation: "解析、切片、混合检索和重排序都是优化方向；盲目换模型不是科学优化。"
+      },
+      {
+        id: 37,
+        type: "multiple",
+        topic: "RAG",
+        title: "评估 RAG 系统时，可以关注哪些维度？",
+        options: {
+          A: "检索准确率和召回率",
+          B: "回答真实性和完整性",
+          C: "用户满意度和问题解决率",
+          D: "只看回答是否足够长"
+        },
+        answer: ["A", "B", "C"],
+        explanation: "RAG 评估应覆盖检索、生成和端到端体验，回答长度不是核心指标。"
+      },
+      {
+        id: 38,
+        type: "multiple",
+        topic: "API 与工具",
+        title: "下列哪些属于大模型插件或工具调用的典型类型？",
+        options: {
+          A: "计算器",
+          B: "天气查询",
+          C: "代码解释器",
+          D: "企业内部资源查询接口"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "这些都可以作为工具或插件增强模型能力。"
+      },
+      {
+        id: 39,
+        type: "multiple",
+        topic: "Agent",
+        title: "下列哪些是 Agent 常见能力？",
+        options: {
+          A: "任务规划",
+          B: "短期和长期记忆",
+          C: "工具调用",
+          D: "与外部环境交互并执行动作"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "Agent 常见能力包括规划、记忆、工具调用和行动。"
+      },
+      {
+        id: 40,
+        type: "multiple",
+        topic: "Agent",
+        title: "关于 Multi-Agent，下列说法正确的是？",
+        options: {
+          A: "可让多个智能体分工协作",
+          B: "适合复杂任务中的角色分工和互相校验",
+          C: "所有简单任务都必须使用 Multi-Agent",
+          D: "可能带来协调成本和系统复杂度"
+        },
+        answer: ["A", "B", "D"],
+        explanation: "Multi-Agent 适合复杂协作，但并非所有简单任务都需要。"
+      },
+      {
+        id: 41,
+        type: "multiple",
+        topic: "微调",
+        title: "下列哪些场景可能适合微调？",
+        options: {
+          A: "让模型稳定输出企业接口所需的固定格式",
+          B: "让模型学习特定行业的表达风格",
+          C: "用较小模型在稳定任务上接近大模型效果",
+          D: "只想临时回答一份最新政策文件中的某一条内容"
+        },
+        answer: ["A", "B", "C"],
+        explanation: "稳定格式、风格和任务适配适合微调；临时最新文档问答更适合 RAG。"
+      },
+      {
+        id: 42,
+        type: "multiple",
+        topic: "微调",
+        title: "微调项目需要重点关注哪些风险或条件？",
+        options: {
+          A: "训练数据质量",
+          B: "隐私和合规",
+          C: "过拟合或灾难性遗忘",
+          D: "评测集和上线后监控"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "微调是工程项目，需要数据、合规、效果、评测和监控闭环。"
+      },
+      {
+        id: 43,
+        type: "multiple",
+        topic: "微调",
+        title: "下列哪些属于高效微调或参数高效微调相关方法？",
+        options: {
+          A: "LoRA",
+          B: "Adapter Tuning",
+          C: "Prefix Tuning",
+          D: "Prompt Tuning"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "四者都是常见的 PEFT 相关方法。"
+      },
+      {
+        id: 44,
+        type: "multiple",
+        topic: "安全合规",
+        title: "大模型应用常见安全风险包括哪些？",
+        options: {
+          A: "个人信息泄露",
+          B: "生成虚假或有害内容",
+          C: "模型被攻击或服务不可用",
+          D: "训练或生成内容涉及知识产权争议"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "个人信息、内容安全、模型安全、知识产权都是核心风险。"
+      },
+      {
+        id: 45,
+        type: "multiple",
+        topic: "安全合规",
+        title: "个人信息合规治理可包括哪些措施？",
+        options: {
+          A: "告知和同意",
+          B: "数据脱敏或去标识化",
+          C: "加密和访问控制",
+          D: "拒绝生成非法隐私请求相关内容"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "这些都是个人信息保护和隐私治理的常见措施。"
+      },
+      {
+        id: 46,
+        type: "multiple",
+        topic: "安全合规",
+        title: "内容安全治理可包括哪些措施？",
+        options: {
+          A: "输入和输出风险识别",
+          B: "提供依据链接或 AIGC 声明",
+          C: "模型风险评测和人工审核",
+          D: "完全不记录任何问题，也不做监控"
+        },
+        answer: ["A", "B", "C"],
+        explanation: "输入输出检测、依据声明、评测审核是治理手段；完全不监控不是治理。"
+      },
+      {
+        id: 47,
+        type: "multiple",
+        topic: "多模态",
+        title: "关于多模态大模型，下列说法正确的是？",
+        options: {
+          A: "模态可以理解为数据类型",
+          B: "多模态模型可处理文本、图像、音频、视频等多类数据",
+          C: "多模态模型只能做文字摘要",
+          D: "多模态能力可用于图文问答、文生图等任务"
+        },
+        answer: ["A", "B", "D"],
+        explanation: "多模态处理多种数据类型，可用于跨模态理解和生成。"
+      },
+      {
+        id: 48,
+        type: "multiple",
+        topic: "多模态",
+        title: "关于 MoE，下列说法正确的是？",
+        options: {
+          A: "通常包含专家网络和门控网络",
+          B: "门控网络负责选择合适专家参与计算",
+          C: "MoE 一定不需要任何计算资源",
+          D: "MoE 旨在用专家分工提升处理多样任务的效率和能力"
+        },
+        answer: ["A", "B", "D"],
+        explanation: "MoE 由专家网络和门控网络协同，但仍需要计算资源。"
+      },
+      {
+        id: 49,
+        type: "multiple",
+        topic: "多模态",
+        title: "关于大小模型云端协同，下列说法正确的是？",
+        options: {
+          A: "小模型可部署在终端或边缘侧处理轻量任务",
+          B: "大模型可部署在云端处理复杂任务",
+          C: "该思路有助于平衡响应效率、成本和能力",
+          D: "该思路要求所有请求都必须发送给最大模型"
+        },
+        answer: ["A", "B", "C"],
+        explanation: "大小模型协同强调按任务复杂度分配资源，而不是所有请求都走最大模型。"
+      },
+      {
+        id: 50,
+        type: "multiple",
+        topic: "RAG",
+        title: "关于阿里云百炼或 Model Studio 知识库能力，下列说法正确的是？",
+        options: {
+          A: "知识库可作为 RAG 能力补充私有知识",
+          B: "文档可被切分为文本片段并向量化用于检索",
+          C: "topK 越大通常会返回更多片段，但也可能增加输入 token 消耗",
+          D: "命中测试可帮助检查知识库是否能检索到有效内容"
+        },
+        answer: ["A", "B", "C", "D"],
+        explanation: "知识库用于 RAG，包含切分、向量化、检索、topK 和命中测试等能力。"
+      }
+    ];
+
+    const state = {
+      answers: new Map(),
+      submitted: false,
+      results: new Map()
+    };
+
+    const letters = ["A", "B", "C", "D"];
+    const questionList = document.getElementById("questions");
+    const questionNav = document.getElementById("questionNav");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const answeredCount = document.getElementById("answeredCount");
+    const remainingCount = document.getElementById("remainingCount");
+    const resultCard = document.getElementById("result");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    function normalize(values) {
+      return [...values].sort().join("");
+    }
+
+    function isCorrect(question, selected) {
+      return normalize(question.answer) === normalize(selected);
+    }
+
+    function formatAnswer(values) {
+      return values.length ? values.join("、") : "未作答";
+    }
+
+    function renderQuestions() {
+      questionList.innerHTML = "";
+      questionNav.innerHTML = "";
+      questions.forEach((question) => {
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.id = `q${question.id}`;
+        card.dataset.questionId = String(question.id);
+
+        const selected = state.answers.get(question.id) || [];
+        const result = state.results.get(question.id);
+        if (state.submitted) {
+          card.classList.add("submitted");
+        }
+
+        const statusTag = state.submitted
+          ? `<span class="tag ${result ? "correct" : "wrong"}">${result ? "正确" : "错误"}</span>`
+          : `<span class="tag ${question.type === "multiple" ? "multi" : ""}">${question.type === "multiple" ? "多选" : "单选"}</span>`;
+
+        card.innerHTML = `
+          <div class="question-head">
+            <h2 class="question-title">${question.id}. ${question.title}</h2>
+            ${statusTag}
+          </div>
+          <div class="options" role="${question.type === "single" ? "radiogroup" : "group"}" aria-label="第 ${question.id} 题选项"></div>
+          <div class="explain">
+            <strong>你的答案：</strong>${formatAnswer(selected)}<br>
+            <strong>正确答案：</strong>${formatAnswer(question.answer)}<br>
+            <strong>解析：</strong>${question.explanation}
+          </div>
+        `;
+
+        const options = card.querySelector(".options");
+        letters.forEach((letter) => {
+          const inputType = question.type === "single" ? "radio" : "checkbox";
+          const inputName = question.type === "single" ? `q${question.id}` : `q${question.id}-${letter}`;
+          const checked = selected.includes(letter);
+          const isAnswer = question.answer.includes(letter);
+          const isWrongSelected = state.submitted && checked && !isAnswer;
+          const option = document.createElement("label");
+          option.className = "option";
+          if (state.submitted && isAnswer) {
+            option.classList.add("is-correct-answer");
+          }
+          if (isWrongSelected) {
+            option.classList.add("is-wrong-selected");
+          }
+          option.innerHTML = `
+            <input type="${inputType}" name="${inputName}" value="${letter}" ${checked ? "checked" : ""} aria-label="第 ${question.id} 题选项 ${letter}">
+            <span class="option-text"><span class="option-letter">${letter}.</span>${question.options[letter]}</span>
+          `;
+          option.querySelector("input").addEventListener("change", (event) => {
+            handleAnswerChange(question, letter, event.target.checked);
+          });
+          options.appendChild(option);
+        });
+
+        questionList.appendChild(card);
+
+        const navButton = document.createElement("button");
+        navButton.type = "button";
+        navButton.className = "nav-dot";
+        navButton.textContent = question.id;
+        navButton.setAttribute("aria-label", `跳转到第 ${question.id} 题`);
+        navButton.addEventListener("click", () => {
+          document.getElementById(`q${question.id}`).scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        questionNav.appendChild(navButton);
+      });
+      updateProgress();
+    }
+
+    function handleAnswerChange(question, letter, checked) {
+      const current = state.answers.get(question.id) || [];
+      let next;
+      if (question.type === "single") {
+        next = [letter];
+      } else {
+        const set = new Set(current);
+        if (checked) {
+          set.add(letter);
+        } else {
+          set.delete(letter);
+        }
+        next = [...set].sort();
+      }
+
+      if (next.length) {
+        state.answers.set(question.id, next);
+      } else {
+        state.answers.delete(question.id);
+      }
+
+      if (state.submitted) {
+        scoreExam(false);
+      } else {
+        updateProgress();
+      }
+    }
+
+    function updateProgress() {
+      const answered = questions.filter((question) => (state.answers.get(question.id) || []).length > 0).length;
+      const remaining = questions.length - answered;
+      const pct = Math.round((answered / questions.length) * 100);
+      answeredCount.textContent = answered;
+      remainingCount.textContent = remaining;
+      progressText.textContent = `已作答 ${answered} / ${questions.length}`;
+      progressBar.style.width = `${pct}%`;
+
+      [...questionNav.children].forEach((button, index) => {
+        const question = questions[index];
+        const hasAnswer = (state.answers.get(question.id) || []).length > 0;
+        button.classList.toggle("answered", hasAnswer && !state.submitted);
+        button.classList.remove("correct", "wrong");
+        if (state.submitted) {
+          const result = state.results.get(question.id);
+          button.classList.add(result ? "correct" : "wrong");
+        }
+      });
+    }
+
+    function scoreExam(scrollToResult = true) {
+      state.submitted = true;
+      state.results.clear();
+
+      let correctCount = 0;
+      const wrong = [];
+      const topicStats = new Map();
+
+      questions.forEach((question) => {
+        const selected = state.answers.get(question.id) || [];
+        const correct = isCorrect(question, selected);
+        state.results.set(question.id, correct);
+        if (correct) {
+          correctCount += 1;
+        } else {
+          wrong.push({ question, selected });
+        }
+
+        const stat = topicStats.get(question.topic) || { total: 0, correct: 0 };
+        stat.total += 1;
+        if (correct) {
+          stat.correct += 1;
+        }
+        topicStats.set(question.topic, stat);
+      });
+
+      const score = correctCount * 2;
+      const passed = score >= 80;
+      const unanswered = questions.filter((question) => (state.answers.get(question.id) || []).length === 0).length;
+
+      resultCard.classList.add("show");
+      resultCard.innerHTML = `
+        <div class="score-line">
+          <div>
+            <h2>考试结果</h2>
+            <div class="score">${score}<span class="visually-hidden">分</span></div>
+            <p class="small-note">答对 ${correctCount} / ${questions.length} 题，未作答 ${unanswered} 题。合格线 80 分。</p>
+          </div>
+          <span class="pass-badge ${passed ? "pass" : "fail"}">${passed ? "合格" : "未合格"}</span>
+        </div>
+        <div class="breakdown">
+          ${[...topicStats.entries()].map(([topic, stat]) => {
+            const rate = Math.round((stat.correct / stat.total) * 100);
+            return `<div class="breakdown-row"><span>${topic}</span><strong>${stat.correct}/${stat.total} (${rate}%)</strong></div>`;
+          }).join("")}
+        </div>
+        <h2 style="margin-top:18px;">错题复盘</h2>
+        ${wrong.length ? `
+          <ul class="wrong-list">
+            ${wrong.map(({ question, selected }) => `
+              <li>
+                <a href="#q${question.id}">第 ${question.id} 题</a>
+                <span>你的答案：${formatAnswer(selected)}；正确答案：${formatAnswer(question.answer)}；知识点：${question.topic}</span>
+              </li>
+            `).join("")}
+          </ul>
+        ` : `<p class="small-note">全对。这个手感很好，可以继续做第二套或回看 RAG、Agent、微调这些高权重章节。</p>`}
+      `;
+
+      renderQuestions();
+      if (scrollToResult) {
+        resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function resetExam() {
+      state.answers.clear();
+      state.results.clear();
+      state.submitted = false;
+      resultCard.classList.remove("show");
+      resultCard.innerHTML = "";
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", () => scoreExam(true));
+    resetBtn.addEventListener("click", resetExam);
+    copyLinkBtn.addEventListener("click", async () => {
+      const link = window.location.href;
+      try {
+        await navigator.clipboard.writeText(link);
+        copyLinkBtn.textContent = "已复制";
+      } catch {
+        window.prompt("复制这个链接分享给朋友：", link);
+      }
+      window.setTimeout(() => {
+        copyLinkBtn.textContent = "复制链接";
+      }, 1600);
+    });
+    renderQuestions();
+  </script>
+</body>
+</html>
